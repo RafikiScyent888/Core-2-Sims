@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Application Deployment Troubleshooting Simulation</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: Arial, sans-serif;
+      background-color: #f0f2f5;
+      font-size: clamp(12px, 1vw, 18px);
+    }
+    header {
+      background-color: #003366;
+      color: white;
+      text-align: center;
+      padding: 1.5vh;
+      font-size: clamp(18px, 2vw, 32px);
+      font-weight: bold;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    #container {
+      display: flex;
+      height: calc(100% - 70px);
+      flex-wrap: wrap;
+    }
+    #sidebar {
+      flex: 1 1 250px;
+      max-width: 25%;
+      min-width: 220px;
+      background: #ffffff;
+      padding: 1.5vh;
+      box-shadow: 2px 0 8px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid #ddd;
+      font-size: clamp(12px, 1vw, 16px);
+    }
+    #sidebar h3 {
+      margin-top: 0;
+      color: #003366;
+      font-size: clamp(14px, 1.5vw, 20px);
+    }
+    #sidebar p {
+      line-height: 1.4;
+    }
+    #main {
+      flex: 3 1 70%;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      border-left: 1px solid #ddd;
+      min-width: 400px;
+    }
+    .tab-buttons {
+      display: flex;
+      background: #e9ecef;
+      border-bottom: 1px solid #ccc;
+    }
+    .tab-buttons button {
+      flex: 1;
+      padding: 1vh;
+      border: none;
+      background: #e9ecef;
+      cursor: pointer;
+      font-weight: bold;
+      color: #333;
+      font-size: clamp(12px, 1.2vw, 18px);
+      transition: background 0.2s ease-in-out;
+    }
+    .tab-buttons button:hover {
+      background: #d0d7de;
+    }
+    .tab-buttons button.active {
+      background: #ffffff;
+      border-bottom: 3px solid #003366;
+      color: #003366;
+    }
+    .tab-content {
+      flex: 1;
+      display: none;
+      overflow-y: auto;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    /* BSOD styling */
+    .bsod-screen {
+      background-color: #0000aa;
+      color: white;
+      font-family: Consolas, monospace;
+      padding: 3vh 2vw;
+      height: 100%;
+      box-sizing: border-box;
+      white-space: pre-line;
+      font-size: clamp(12px, 1.2vw, 20px);
+      line-height: 1.5;
+    }
+    /* Commands tab */
+    .cli-container {
+      background: #1e1e1e;
+      color: #00ff00;
+      font-family: Consolas, monospace;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 1vh;
+      box-sizing: border-box;
+      font-size: clamp(12px, 1vw, 18px);
+    }
+    .cli-select {
+      margin-bottom: 1vh;
+      background: #000;
+      color: #00ff00;
+      border: 1px solid #555;
+      padding: 0.5vh;
+      font-family: Consolas, monospace;
+      font-size: clamp(12px, 1vw, 16px);
+      width: 60%;
+    }
+    .cli-output {
+      flex: 1;
+      background: #000;
+      color: #00ff00;
+      padding: 1vh;
+      border: 1px solid #555;
+      overflow-y: auto;
+      white-space: pre;
+    }
+    /* Event Viewer tab with full background */
+    #eventviewer.tab-content {
+      display: none;
+      background: #1a1a1a;
+      justify-content: flex-start;
+      align-items: stretch;
+    }
+    #eventviewer.tab-content.active {
+      display: flex;
+    }
+    .event-viewer {
+      color: #00ff00;
+      font-family: Consolas, monospace;
+      padding: 2vh 2vw;
+      white-space: pre;
+      font-size: clamp(11px, 1vw, 16px);
+      line-height: 1.4;
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+    }
+    /* System Error tab */
+    #systemerror.tab-content {
+      background-color: #1e90ff;
+      display: none;
+      justify-content: center;
+      align-items: center;
+    }
+    #systemerror.tab-content.active {
+      display: flex;
+    }
+    .error-dialog {
+      width: 40%;
+      min-width: 300px;
+      border: 2px solid #555;
+      border-radius: 6px;
+      background: #fff;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+      font-family: Segoe UI, Tahoma, sans-serif;
+      color: #000;
+      display: flex;
+      flex-direction: column;
+    }
+    .error-content {
+      display: flex;
+      padding: 2vh;
+      align-items: flex-start;
+    }
+    .error-icon {
+      font-size: clamp(30px, 3vw, 60px);
+      color: #cc0000;
+      margin-right: 1vw;
+      flex-shrink: 0;
+    }
+    .error-text {
+      font-size: clamp(14px, 1.5vw, 20px);
+      line-height: 1.5;
+    }
+    .error-footer {
+      display: flex;
+      justify-content: flex-end;
+      padding: 1vh 1vw;
+      background: #f1f1f1;
+      border-top: 1px solid #ccc;
+    }
+    .ok-btn {
+      padding: 0.5vh 2vw;
+      background: #e1e1e1;
+      border: 1px solid #888;
+      border-radius: 3px;
+      font-size: clamp(12px, 1vw, 16px);
+    }
+    /* Bottom controls */
+    #bottom-controls {
+      background: #f9f9f9;
+      padding: 1vh 1vw;
+      border-top: 1px solid #ddd;
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 1vw;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      margin: 0.5vh;
+      flex: 1;
+      min-width: 200px;
+    }
+    label {
+      font-weight: bold;
+      margin-bottom: 0.5vh;
+      font-size: clamp(12px, 1vw, 16px);
+      color: #003366;
+    }
+    select {
+      padding: 0.5vh;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: clamp(12px, 1vw, 16px);
+      background-color: #fff;
+      width: 100%;
+    }
+    .btn {
+      margin-top: 1vh;
+      padding: 0.8vh;
+      background: #003366;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      border-radius: 4px;
+      transition: background 0.2s ease-in-out;
+      font-size: clamp(12px, 1vw, 16px);
+    }
+    .btn:hover {
+      background: #0055a5;
+    }
+    .btn.reset {
+      background: #a00000;
+    }
+    .btn.reset:hover {
+      background: #cc0000;
+    }
+    /* Results Popup */
+    #resultsPopup {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 50%;
+      min-width: 300px;
+      max-height: 70%;
+      background: #fff;
+      border: 2px solid #333;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+      z-index: 9999;
+      flex-direction: column;
+      font-size: clamp(12px, 1vw, 16px);
+    }
+    #resultsHeader {
+      background: #003366;
+      color: white;
+      padding: 1vh;
+      font-weight: bold;
+      font-size: clamp(14px, 1.2vw, 18px);
+    }
+    #resultsBody {
+      padding: 1vh 1vw;
+      overflow-y: auto;
+      flex: 1;
+    }
+    #resultsFooter {
+      padding: 1vh;
+      text-align: right;
+      background: #f1f1f1;
+      border-top: 1px solid #ccc;
+    }
+    .close-btn {
+      background: #003366;
+      color: white;
+      border: none;
+      padding: 0.5vh 1.5vw;
+      font-weight: bold;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: clamp(12px, 1vw, 16px);
+    }
+  </style>
+</head>
+<body>
+
+  <header>Application Deployment Troubleshooting Simulation</header>
+
+  <div id="container">
+    <div id="sidebar">
+      <div>
+        <h3>SIMULATION</h3>
+        <p>
+          A user reports that after a recent software deployment to upgrade applications, 
+          the user can no longer use the Testing program.<br><br>
+          However, other employees can successfully use the Testing program.
+        </p>
+        <h3>INSTRUCTIONS</h3>
+        <p>
+          Review the information in each tab to verify the results of the deployment and 
+          resolve any issues discovered by selecting:
+          <br><br>
+          • Index number of the Event Viewer issue<br>
+          • First command to resolve the issue<br>
+          • Second command to resolve the issue
+        </p>
+      </div>
+      <div>
+        <button class="btn" onclick="submitAnswers()">Submit</button>
+        <button class="btn reset" onclick="resetAll()">Reset All</button>
+      </div>
+    </div>
+
+    <div id="main">
+      <div class="tab-buttons">
+        <button class="active" onclick="openTab(event,'bsod')">BSOD</button>
+        <button onclick="openTab(event,'commands')">Commands</button>
+        <button onclick="openTab(event,'eventviewer')">Event Viewer</button>
+        <button onclick="openTab(event,'systemerror')">System Error</button>
+      </div>
+
+      <!-- BSOD Tab -->
+      <div id="bsod" class="tab-content active">
+        <div class="bsod-screen">
+A problem has been detected and system has been shutdown to prevent damage to your computer.
+
+DRIVER_IRQL_NOT_LES_OR-EQUAL
+
+If this is the first time you've seen this stop error screen, restart your computer, if this screen appears again follow these steps:
+
+Check to make sure any new hardware or software is properly installed. If this is a new installation, ask your hardware or software manufacturer for any system updates you might need.
+
+If problem continue, disable or remove any newly installed hardware or software. Disable BIOS memory options such as caching or shadowing. If you need to use Safe Mode to remove or disable components, restart your computer, press F8 to select Advanced Startup Options, and then select Safe Mode.
+
+Technical information:
+
+*** STOP: 0x000000D1 (0x0000000R, 0x00000007, 0x00000000, 0xG74H2574)
+
+*** strt1.sys - Address G74H2574 base at G74H0000, DateStamp 4eh2534df
+
+Beginning dump of physical memory
+
+Physical memory dump complete
+
+Contact your system administrator or technical support group for further assistance.
+        </div>
+      </div>
+
+      <!-- Commands Tab -->
+      <div id="commands" class="tab-content">
+        <div class="cli-container">
+          <select class="cli-select" id="commandSelect" onchange="showCommandOutput()">
+            <option>--Select a command--</option>
+            <option>PS C:\> Get-WmiObject win32_computersystem</option>
+            <option>PS C:\> Get-WmiObject win32_logicaldisk</option>
+            <option>PS C:\> ls msvc*</option>
+            <option>PS C:\> ls</option>
+            <option>PS C:\> tasklist | sort</option>
+          </select>
+          <div class="cli-output" id="cliOutput">
+            Select a command to view its output...
+          </div>
+        </div>
+      </div>
+
+      <!-- Event Viewer Tab -->
+      <div id="eventviewer" class="tab-content">
+        <div class="event-viewer">
+Index    Time           EntryType       Source                  InstanceID    Message
+2191     Mar 03 10:35   Information    Service Control M...     1073748860    The Multimedia Class Scheduler service entered ...
+2190     Mar 03 10:35   Error          Application Error        100           Application has encountered an internal error a...
+2189     Mar 03 10:29   Information    Service Control M...     1073748860    The TCP/IP NetBIOS Helper service entered the r...
+2188     Mar 03 10:29   Information    Service Control M...     1073748860    The Multimedia Class Scheduler service entered ...
+2187     Mar 03 10:29   Information    MsiInstaller             1033          Error cod 0: Windows Installer has successfull...
+2186     Mar 03 10:29   Warning        DistributedCOM           10016         The application-specific permission settings do...
+2185     Mar 03 10:29   Information    MEIx64                   1074200578    Intel (R) Management Engine Interface driver has...
+2184     Mar 03 10:29   Information    MEIx64                   1074200578    Intel (R) Management Engine Interface driver has...
+        </div>
+      </div>
+
+      <!-- System Error Tab -->
+      <div id="systemerror" class="tab-content">
+        <div class="error-dialog">
+          <div class="error-content">
+            <div class="error-icon">✖</div>
+            <div class="error-text">
+              The program can't start because <b>MSVCP100.dll</b> is missing from your computer. 
+              Try reinstalling the program to fix the problem.
+            </div>
+          </div>
+          <div class="error-footer">
+            <button class="ok-btn">OK</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Controls -->
+      <div id="bottom-controls">
+        <div class="control-group">
+          <label for="eventViewerIssue">Event Viewer Issue:</label>
+          <select id="eventViewerIssue">
+            <option>--Select Event Viewer Issue--</option>
+            <option>2184</option>
+            <option>2185</option>
+            <option>2186</option>
+            <option>2187</option>
+            <option>2188</option>
+            <option>2189</option>
+            <option>2190</option>
+            <option>2191</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="firstResolution">1st CLI Resolution:</label>
+          <select id="firstResolution">
+            <option>--Select Resolution--</option>
+            <option>reg /s "msvcp100.reg"</option>
+            <option>Get-WmiObject win32_computersystem</option>
+            <option>setx path "C:\Windows\System32"</option>
+            <option>Get-EventLog -LogName System -Newest 8</option>
+            <option>regsvr32 msvcp100.dll</option>
+            <option>robocopy "\\User-PC02\C$\Windows\System32" "C:\Program Files (x86)\Testing" "msvcp100.dll"</option>
+            <option>Get-WmiObject win32_logicaldisk</option>
+            <option>shutdown -s -f -t 0</option>
+            <option>gpupdate /force</option>
+            <option>copy "C:\Program Files\Testing\msvcp100.dll" "\\User-PC02\C$\Windows\System32" /v /y</option>
+            <option>ls msvc*</option>
+            <option>tasklist | sort</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="secondResolution">2nd CLI Resolution:</label>
+          <select id="secondResolution">
+            <option>--Select Resolution--</option>
+            <option>reg /s "msvcp100.reg"</option>
+            <option>Get-WmiObject win32_computersystem</option>
+            <option>setx path "C:\Windows\System32"</option>
+            <option>Get-EventLog -LogName System -Newest 8</option>
+            <option>regsvr32 msvcp100.dll</option>
+            <option>robocopy "\\User-PC02\C$\Windows\System32" "C:\Program Files (x86)\Testing" "msvcp100.dll"</option>
+            <option>Get-WmiObject win32_logicaldisk</option>
+            <option>shutdown -s -f -t 0</option>
+            <option>gpupdate /force</option>
+            <option>copy "C:\Program Files\Testing\msvcp100.dll" "\\User-PC02\C$\Windows\System32" /v /y</option>
+            <option>ls msvc*</option>
+            <option>tasklist | sort</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results Popup -->
+  <div id="resultsPopup">
+    <div id="resultsHeader">Results</div>
+    <div id="resultsBody"></div>
+    <div id="resultsFooter">
+      <button class="close-btn" onclick="closeResults()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    function openTab(evt, tabName) {
+      var i, tabcontent, tabbuttons;
+      tabcontent = document.getElementsByClassName("tab-content");
+      for (i = 0; i < tabcontent.length; i++) {
+        tabcontent[i].classList.remove("active");
+      }
+      tabbuttons = document.querySelectorAll(".tab-buttons button");
+      for (i = 0; i < tabbuttons.length; i++) {
+        tabbuttons[i].classList.remove("active");
+      }
+      document.getElementById(tabName).classList.add("active");
+      evt.currentTarget.classList.add("active");
+    }
+
+    function showCommandOutput() {
+      const outputBox = document.getElementById('cliOutput');
+      const selected = document.getElementById('commandSelect').value;
+      switch(selected) {
+        case 'PS C:\\> Get-WmiObject win32_computersystem':
+          outputBox.textContent = 
+`Manufacturer           : Dell Inc.
+Model                  : OptiPlex 7090
+Name                   : USER-PC
+PrimaryOwnerName       : John Doe
+Domain                 : WORKGROUP
+TotalPhysicalMemory    : 17179869184`;
+          break;
+        case 'PS C:\\> Get-WmiObject win32_logicaldisk':
+          outputBox.textContent = 
+`DeviceID     VolumeName    FileSystem    FreeSpace      Size
+C:                        NTFS          53427814400    256000000000
+D:          Data          NTFS          102346956800   512000000000
+E:          USB_DRIVE     FAT32         1474560000     3200000000`;
+          break;
+        case 'PS C:\\> ls msvc*':
+          outputBox.textContent = 
+`    Directory: C:\\Windows\\System32
+
+Mode                LastWriteTime         Length Name
+----                -------------         ------ ----
+-a----        03/03/2025     10:20        829,440 msvcp100.dll
+-a----        03/03/2025     10:20        773,120 msvcr100.dll`;
+          break;
+        case 'PS C:\\> ls':
+          outputBox.textContent = 
+`    Directory: C:\\Program Files (x86)\\Testing
+
+Mode                LastWriteTime         Length Name
+----                -------------         ------ ----
+-a----        03/03/2025     09:45        829,440 Testing.exe
+-a----        03/03/2025     09:45        1,024   config.ini`;
+          break;
+        case 'PS C:\\> tasklist | sort':
+          outputBox.textContent = 
+`Image Name                     PID Session Name        Mem Usage
+========================= ======== ================ ============
+audiodg.exe                    548 Console           16,324 K
+csrss.exe                      352 Console           10,240 K
+explorer.exe                  2412 Console           78,512 K
+lsass.exe                      540 Console           12,784 K
+services.exe                   468 Console           18,300 K
+smss.exe                       312 Console            1,024 K
+svchost.exe                   1024 Console           25,600 K
+System Idle Process              0 Console               24 K
+Testing.exe                   3412 Console           45,112 K
+winlogon.exe                   400 Console           11,000 K`;
+          break;
+        default:
+          outputBox.textContent = 'Select a command to view its output...';
+      }
+    }
+
+    function submitAnswers() {
+      const eventIssue = document.getElementById('eventViewerIssue').value;
+      const firstCmd = document.getElementById('firstResolution').value;
+      const secondCmd = document.getElementById('secondResolution').value;
+
+      const correctEvent = "2190";
+      const correctFirst = "robocopy \"\\\\User-PC02\\C$\\Windows\\System32\" \"C:\\Program Files (x86)\\Testing\" \"msvcp100.dll\"";
+      const correctSecond = "regsvr32 msvcp100.dll";
+
+      let score = 0;
+      if (eventIssue === correctEvent) score++;
+      if (firstCmd.startsWith("robocopy")) score++;
+      if (secondCmd === correctSecond) score++;
+
+      const resultsHTML = `
+        <p><b>Your Score:</b> ${score}/3</p>
+        <p><b>Based on the scenario, the correct answers for the dropdowns are determined by the clues in the tabs:</b></p>
+
+        <p><b>Event Viewer Issue:</b><br>
+        In the Event Viewer tab, the only entry marked Error is Index 2190 - Application Error. 
+        This lines up with the user’s problem of the Testing program not running after the deployment.</p>
+
+        <p><b>1st CLI Resolution:</b><br>
+        In the Commands tab, selecting ls msvc* shows that msvcp100.dll is missing in the System32 folder. 
+        The first step to fix a missing DLL is to copy or restore it from a known good source.<br>
+        <i>Note: Using the copy command with the wrong direction would be incorrect because it pushes the DLL 
+        from the local machine to another PC instead of pulling a clean version from a working system to repair the broken one.</i></p>
+
+        <p><b>2nd CLI Resolution:</b><br>
+        After restoring a DLL, the common second step is to register it with Windows.</p>
+
+        <p><b>Final Answers:</b><br>
+        Event Viewer Issue: 2190<br>
+        1st CLI Resolution: robocopy "\\\\User-PC02\\C$\\Windows\\System32" "C:\\Program Files (x86)\\Testing" "msvcp100.dll"<br>
+        2nd CLI Resolution: regsvr32 msvcp100.dll</p>
+      `;
+
+      document.getElementById('resultsBody').innerHTML = resultsHTML;
+      document.getElementById('resultsPopup').style.display = 'flex';
+    }
+
+    function closeResults() {
+      document.getElementById('resultsPopup').style.display = 'none';
+    }
+
+    function resetAll() {
+      document.getElementById('eventViewerIssue').selectedIndex = 0;
+      document.getElementById('firstResolution').selectedIndex = 0;
+      document.getElementById('secondResolution').selectedIndex = 0;
+      document.getElementById('commandSelect').selectedIndex = 0;
+      document.getElementById('cliOutput').textContent = 'Select a command to view its output...';
+    }
+  </script>
+
+</body>
+</html>

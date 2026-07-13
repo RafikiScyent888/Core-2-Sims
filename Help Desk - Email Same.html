@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Helpdesk Chat - Email Issue</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px; }
+    .chatbox { background: white; padding: 20px; max-width: 600px; margin: auto; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    h2 { text-align: center; }
+    .message-container { display: flex; margin: 10px 0; }
+    .message-container img { width: 40px; height: 40px; border-radius: 50%; margin-right: 10px; }
+    .message { max-width: 80%; padding: 10px; border-radius: 10px; background: #f1f1f1; }
+    .customer .message { background: #e1f7ff; }
+    .provider .message { background: #d1e0ff; }
+    .typing { font-size: 16px; color: #0066cc; font-weight: bold; }
+    .flicker { animation: blink 1.5s infinite; }
+    .hidden { display: none; }
+    .correct { color: green; }
+    .incorrect { color: red; }
+    @keyframes blink {
+      0% { opacity: 1; }
+      50% { opacity: 0.5; }
+      100% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <h2>HELP DESK</h2>
+  <h2>Assist the customer with their email issue!</h2>
+  <div class="chatbox">
+    <div class="message-container customer">
+      <img src="https://randomuser.me/api/portraits/women/1.jpg" alt="Customer" />
+      <div class="message">Customer: Email is currently down!</div>
+    </div>
+    <select id="reply1"></select>
+    <button id="send1" onclick="sendReply(1)">Send</button>
+    <div id="step1Response"></div>
+
+    <div id="step2" class="hidden">
+      <div class="message-container customer">
+        <img src="https://randomuser.me/api/portraits/women/1.jpg" alt="Customer" />
+        <div class="message">Customer: This needs to be fixed ASAP as I am unable to access urgent emails through my phone.</div>
+      </div>
+      <select id="reply2"></select>
+      <button id="send2" onclick="sendReply(2)">Send</button>
+      <div id="step2Response"></div>
+    </div>
+
+    <div id="step3" class="hidden">
+      <div class="message-container customer">
+        <img src="https://randomuser.me/api/portraits/women/1.jpg" alt="Customer" />
+        <div class="message">Customer: I recently received a phone from TechCom.</div>
+      </div>
+      <select id="reply3"></select>
+      <button id="send3" onclick="sendReply(3)">Send</button>
+      <div id="step3Response"></div>
+    </div>
+
+    <div id="step4" class="hidden">
+      <div class="message-container customer">
+        <img src="https://randomuser.me/api/portraits/women/1.jpg" alt="Customer" />
+        <div class="message">Customer: I updated my phone last night to the latest update, here is a screenshot of my settings.</div>
+      </div>
+      <div class="message-container customer">
+        <img src="https://randomuser.me/api/portraits/women/1.jpg" alt="Customer" />
+        <div class="message">
+          <strong>Customer:</strong><br />
+          <div style="background: #fff; border: 1px solid #ccc; border-radius: 8px; padding: 10px; margin-top: 8px; font-family: monospace; font-size: 14px; line-height: 1.5; box-shadow: inset 0 0 3px rgba(0,0,0,0.1);">
+            <div><strong>Incoming Server:</strong></div>
+            <div>Protocol: IMAP</div>
+            <div>Security: SSL</div>
+            <div>Server Address: 10.0.8.1</div>
+            <div>Port: 100</div>
+          </div>
+        </div>
+      </div>
+      <select id="reply4"></select>
+      <button id="send4" onclick="sendReply(4)">Send</button>
+      <div id="step4Response"></div>
+    </div>
+
+    <div id="step5" class="hidden">
+      <div class="message-container customer">
+        <img src="https://randomuser.me/api/portraits/women/1.jpg" alt="Customer" />
+        <div class="message">Customer: Great, it works now! Thanks for helping!</div>
+      </div>
+      <button onclick="submitExercise()">Submit</button>
+      <button onclick="location.reload()">Reset</button>
+      <div id="score"></div>
+    </div>
+
+    <div id="customerTyping" class="hidden">
+      <div class="message-container customer">
+        <img src="https://randomuser.me/api/portraits/women/1.jpg" alt="Customer" />
+        <div class="typing">Customer is typing <span class="flicker">...</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const correctAnswers = {
+      1: "Good afternoon, I will be happy to assist you with your email.",
+      2: "I will be glad to help, but first I need to know what type of device you are using.",
+      3: "Let's take a look at your phone settings.",
+      4: "Please change the port number on your mail settings to 993."
+    };
+
+    const distractors = {
+      1: [
+        "Try restarting your phone.",
+        "Are you sure it's not your internet?"
+      ],
+      2: [
+        "Check if your inbox is full.",
+        "Did you charge your phone?"
+      ],
+      3: [
+        "Try toggling airplane mode.",
+        "Blow on the SIM card."
+      ],
+      4: [
+        "Switch to POP3 protocol.",
+        "Use port 80 instead."
+      ]
+    };
+
+    const selectedAnswers = {};
+
+    function shuffleReplies() {
+      for (let step = 1; step <= 4; step++) {
+        const select = document.getElementById(`reply${step}`);
+        const options = [correctAnswers[step], ...distractors[step]];
+        const shuffled = options.sort(() => Math.random() - 0.5);
+
+        select.innerHTML = "";
+        const defaultOpt = document.createElement("option");
+        defaultOpt.textContent = "Select reply";
+        select.appendChild(defaultOpt);
+
+        shuffled.forEach(text => {
+          const opt = document.createElement("option");
+          opt.textContent = text;
+          select.appendChild(opt);
+        });
+      }
+    }
+
+    function sendReply(step) {
+      const select = document.getElementById(`reply${step}`);
+      const selected = select.value;
+      const response = document.getElementById(`step${step}Response`);
+
+      if (selected === "Select reply") return alert("Please select a valid reply.");
+      select.classList.add("hidden");
+      document.getElementById(`send${step}`).classList.add("hidden");
+
+      response.innerHTML = `<div class='message-container provider'>
+        <img src='https://randomuser.me/api/portraits/women/2.jpg' alt='Provider' />
+        <div class='message'>Provider: ${selected}</div>
+      </div>`;
+
+      selectedAnswers[step] = selected;
+
+      document.getElementById("customerTyping").style.display = "block";
+      setTimeout(() => {
+        document.getElementById("customerTyping").style.display = "none";
+        const nextStep = document.getElementById(`step${step + 1}`);
+        if (nextStep) nextStep.classList.remove("hidden");
+      }, 2000);
+    }
+
+    function submitExercise() {
+      let score = 0;
+      for (let i = 1; i <= 4; i++) {
+        const reply = document.getElementById(`reply${i}`);
+        const isCorrect = selectedAnswers[i] === correctAnswers[i];
+        const checkMark = isCorrect ? '✔️' : '❌';
+        reply.insertAdjacentHTML('afterend', `<span>${checkMark}</span>`);
+        reply.className = isCorrect ? "correct" : "incorrect";
+        if (isCorrect) score++;
+      }
+      document.getElementById("score").innerText = `Score: ${score} / 4`;
+    }
+
+    window.onload = shuffleReplies;
+  </script>
+</body>
+</html>
