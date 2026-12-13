@@ -10,6 +10,9 @@
     /* the button: royal navy, white lettering (over 7:1), green while on, a yellow focus ring */
     '.cwp-easier-bar{display:flex;justify-content:flex-end;box-sizing:border-box;width:100%;padding:6px 12px;margin:0;position:relative;z-index:2147483000}' +   /* above a scenario box or overlay that opens with the page, so it can be switched on to read it */
     '.cwp-easier-bar.cwp-float{position:fixed;top:8px;right:8px;width:auto;padding:0;z-index:2147483000}' +
+    /* the bar itself takes no clicks, so a page's own button under its empty width (a Scenario or Instructions toggle pinned at the top)
+       still works; only the Easier reading button does. The button keeps its own size whatever the page sets for every button */
+    '.cwp-easier-bar{pointer-events:none}#cwpEasierBtn{pointer-events:auto;width:auto;max-width:100%;margin:0}' +
     '#cwpEasierBtn{font:700 15px/1.2 ' + FACE + ';letter-spacing:0;word-spacing:0;color:#fff;background:#0b3a82;border:2px solid #0b3a82;border-radius:8px;padding:9px 14px;min-height:44px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.35)}' +
     '#cwpEasierBtn:hover{background:#082a5e;border-color:#082a5e}' +
     '#cwpEasierBtn[aria-pressed="true"]{background:#14532d;border-color:#14532d}' +
