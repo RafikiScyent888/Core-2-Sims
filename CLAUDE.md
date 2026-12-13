@@ -66,7 +66,8 @@ Security+ and Core 1 Sims (see CySA-Sims' and Core-1-Sims' CLAUDE.md for how eac
 - `overlap.mjs`: no words hidden by the page's own layout as it opens, desk and phone, the whole page a window at a time: a line drawn
   over by another part of the page in the normal flow (pinned and floating layers are covers.mjs's), or a line or control running past
   the edge of a box that hides its overflow and doesn't scroll. Lines scrolled out of their own scrolling box and lines shortened with an
-  ellipsis don't count. Calibrated: the live Email Analysis and Malware pages fail (5 findings), and plants `--plant=under` and
+  ellipsis don't count. It hit-tests what is painted on top, not what takes clicks (an overlay label that lets clicks through is
+  still drawn above what is under it: Core 1's Wi-Fi planner legend was a false alarm until this). Calibrated: the live Email Analysis and Malware pages fail (5 findings), and plants `--plant=under` and
   `--plant=cut` are caught on a clean page. On CySA+ Sims it found two live faults (a process table cut off at its card's edge, a log
   under the next card on a phone), being fixed there.
 - `outside.mjs`: no page fetches anything from outside the site, as it opens or as its buttons and menus are used, and no file is

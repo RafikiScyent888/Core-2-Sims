@@ -23,6 +23,9 @@ for (const P of PAGES) {
     for (let y = 0; y < H; y += Math.round(h * 0.8)) {
       await p.evaluate(y => scrollTo(0, y), y); await p.waitForTimeout(60);
       const r = await p.evaluate(() => {
+        /* hit-test what is painted on top, not what takes clicks: an overlay label that lets clicks through (pointer-events none) is still
+           drawn above the canvas under it (13 Dec 2026: Core 1's Wi-Fi planner legend read as hidden) */
+        const pe = document.createElement('style'); pe.textContent = '*{pointer-events:auto!important}'; document.head.appendChild(pe);
         const out = [], pinned = e => { for (let a = e; a && a !== document.body; a = a.parentElement) { const s = getComputedStyle(a).position; if (s === 'fixed' || s === 'absolute' || s === 'sticky') return true; } return false; };
         const name = e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/)[0] : '');
         const opaque = e => { for (let a = e; a; a = a.parentElement) { const s = getComputedStyle(a); const m = s.backgroundColor.match(/[\d.]+/g); if ((m && (m.length < 4 || +m[3] >= 0.5)) || s.backgroundImage !== 'none') return true; if (a === document.body) break; } return false; };
@@ -46,7 +49,7 @@ for (const P of PAGES) {
             const hit = document.elementFromPoint(cxm, cy); if (!hit || hit === el || el.contains(hit) || hit.contains(el)) continue;
             if (hit.closest('#simhub-bar,.cwp-easier-bar,#cwp-footer') || pinned(hit) || !opaque(hit)) continue;
             out.push(`${label} under ${name(hit)}`); } }
-        return out; });
+        pe.remove(); return out; });
       for (const o of r) found.add(`${tag}: ${o}`);
     }
     await ctx.close();
