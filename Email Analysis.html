@@ -162,6 +162,30 @@
       margin-bottom: 15px;
     }
   </style>
+<style id="cwp-footer-style">
+/* the Cyber Warrior Program footer: its own navy band (white lettering 15:1) so it reads the same on light and dark pages */
+#cwp-footer{box-sizing:border-box;display:block;width:100%;flex:0 0 auto;grid-column:1/-1;align-self:stretch;margin:24px 0 0;padding:14px 16px;background:#0b1f3a;border-top:3px solid #5b4bb7;color:#f1f5f9;font:14px/1.55 Arial,"Segoe UI",sans-serif;text-align:center;letter-spacing:normal;word-spacing:normal;position:relative;z-index:1}
+#cwp-footer p{margin:0 auto;max-width:760px;padding:0;color:#f1f5f9;font:inherit;text-align:center}
+.main-content > #cwp-footer{margin:0}
+</style>
+<style id="aaa-contrast">
+/* AAA contrast (13 December 2026): every text run 7:1 on painted pixels (4.5:1 for large text), same hues, deeper. */
+button{background:#0d47a1}
+button:hover{background:#0a3a85}
+.email-item.active{background:#0b5d4f}
+</style>
+<style id="aaa-contrast">
+/* AAA contrast (13 December 2026): every text run 7:1 on painted pixels (4.5:1 for large text), same hues, deeper. */
+/* phones: the inbox, then the message, then the controls. Side by side, the message lay over the inbox and Submit was cut off */
+@media (max-width:700px){
+  body{height:auto;min-height:100vh}
+  .container{flex-direction:column;overflow:visible}
+  .sidebar{width:auto}
+  .email-body{flex:none;min-height:260px}
+  .controls{flex-wrap:wrap}
+  select{max-width:100%}
+}
+</style>
 </head>
 <body>
 <script src="sim-common.js"></script>
@@ -170,7 +194,7 @@
 
   <div class="header">
     <h1>Email Threat Classification Exercise</h1>
-    <p>Click each email in the MyCC-Inbox, read the message, and classify it as Legit, Spam, or Phishing. Click save after each selection, a green check mark will appear on the email. Then submit your choices. Classify them correclty!</p>
+    <p>Click each email in the MyCC-Inbox, read the message, and classify it as Legit, Spam, or Phishing. Click save after each selection, a green check mark will appear on the email. Then submit your choices. Classify them correctly!</p>
   </p>
   </div>
 
@@ -533,5 +557,6 @@ Thank you,
     // Initialize inbox on load
     generateInbox();
   </script>
+<footer id="cwp-footer"><p>Cyber Warrior Program &mdash; built by an instructor, for students, to make certification study more interactive. For educational purposes only. Not affiliated with, endorsed by, or sponsored by CompTIA&reg;. All trademarks belong to their respective owners.</p></footer>
 </body>
 </html>

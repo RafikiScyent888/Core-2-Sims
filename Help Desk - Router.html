@@ -27,6 +27,20 @@
       100% { opacity: 1; }
     }
   </style>
+<style id="cwp-footer-style">
+/* the Cyber Warrior Program footer: its own navy band (white lettering 15:1) so it reads the same on light and dark pages */
+#cwp-footer{box-sizing:border-box;display:block;width:100%;flex:0 0 auto;grid-column:1/-1;align-self:stretch;margin:24px 0 0;padding:14px 16px;background:#0b1f3a;border-top:3px solid #5b4bb7;color:#f1f5f9;font:14px/1.55 Arial,"Segoe UI",sans-serif;text-align:center;letter-spacing:normal;word-spacing:normal;position:relative;z-index:1}
+#cwp-footer p{margin:0 auto;max-width:760px;padding:0;color:#f1f5f9;font:inherit;text-align:center}
+.main-content > #cwp-footer{margin:0}
+</style>
+<style id="aaa-contrast">
+/* AAA contrast (13 December 2026): every text run 7:1 on painted pixels (4.5:1 for large text), same hues, deeper. */
+.typing{color:#0b3a82}
+/* the dots bob instead of fading (at half strength they fell to 2.6:1); still under reduced motion */
+.flicker{display:inline-block;animation:cwp-bob 1.5s ease-in-out infinite}
+@keyframes cwp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion: reduce){.flicker{animation:none}}
+</style>
 </head>
 <body>
 <script src="sim-common.js"></script>
@@ -36,7 +50,7 @@
   <h2>Assist the customer with their issue!</h2>
   <div class="chatbox">
     <div class="message-container customer">
-      <img src="https://randomuser.me/api/portraits/men/1.jpg" alt="Customer" />
+      <img src="images/avatar-customer.svg" alt="Customer" />
       <div class="message">Customer: I just received a new router for the office, and I need help setting it up.</div>
     </div>
     <select id="reply1">
@@ -49,7 +63,7 @@
 
     <div id="step2" class="hidden">
       <div class="message-container customer">
-        <img src="https://randomuser.me/api/portraits/men/1.jpg" alt="Customer" />
+        <img src="images/avatar-customer.svg" alt="Customer" />
         <div class="message">Customer: I need to set up my basic security setting.</div>
       </div>
       <select id="reply2">
@@ -64,11 +78,11 @@
 
     <div id="step3" class="hidden">
       <div class="message-container customer">
-        <img src="https://randomuser.me/api/portraits/men/1.jpg" alt="Customer" />
+        <img src="images/avatar-customer.svg" alt="Customer" />
         <div class="message">Customer: No, it is a replacement. The last router broke. I am currently logged in and connected to the router's web page.</div>
       </div>
       <div class="message-container provider">
-        <img src="https://randomuser.me/api/portraits/men/2.jpg" alt="Provider" />
+        <img src="images/avatar-provider.svg" alt="Provider" />
         <div class="message">Provider: The first thing you need to do is change the default password.</div>
       </div>
       <select id="reply3">
@@ -84,7 +98,7 @@
 
     <div id="step4" class="hidden">
       <div class="message-container customer">
-        <img src="https://randomuser.me/api/portraits/men/1.jpg" alt="Customer" />
+        <img src="images/avatar-customer.svg" alt="Customer" />
         <div class="message">Customer: That is complete now, and the router is asking to reboot. Should I reboot to move on?</div>
       </div>
       <select id="reply4">
@@ -106,7 +120,7 @@
     <!-- Customer Typing Indicator at the bottom -->
     <div id="customerTyping" class="hidden">
       <div class="message-container customer">
-        <img src="https://randomuser.me/api/portraits/men/1.jpg" alt="Customer" />
+        <img src="images/avatar-customer.svg" alt="Customer" />
         <div class="typing">Customer is typing <span class="flicker">...</span></div>
       </div>
     </div>
@@ -134,7 +148,7 @@
       document.getElementById(`send${step}`).classList.add('hidden');
       
       response.innerHTML = `<div class='message-container provider'>
-                              <img src='https://randomuser.me/api/portraits/men/2.jpg' alt='Provider' />
+                              <img src='images/avatar-provider.svg' alt='Provider' />
                               <div class='message'>Provider: ${selected}</div>
                             </div>`;
       
@@ -167,5 +181,6 @@
       document.getElementById("score").innerText = `Score: ${score} / 4`;
     }
   </script>
+<footer id="cwp-footer"><p>Cyber Warrior Program &mdash; built by an instructor, for students, to make certification study more interactive. For educational purposes only. Not affiliated with, endorsed by, or sponsored by CompTIA&reg;. All trademarks belong to their respective owners.</p></footer>
 </body>
 </html>

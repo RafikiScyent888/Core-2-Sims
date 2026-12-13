@@ -25,13 +25,32 @@
       100% { opacity: 1; }
     }
   </style>
+<style id="cwp-footer-style">
+/* the Cyber Warrior Program footer: its own navy band (white lettering 15:1) so it reads the same on light and dark pages */
+#cwp-footer{box-sizing:border-box;display:block;width:100%;flex:0 0 auto;grid-column:1/-1;align-self:stretch;margin:24px 0 0;padding:14px 16px;background:#0b1f3a;border-top:3px solid #5b4bb7;color:#f1f5f9;font:14px/1.55 Arial,"Segoe UI",sans-serif;text-align:center;letter-spacing:normal;word-spacing:normal;position:relative;z-index:1}
+#cwp-footer p{margin:0 auto;max-width:760px;padding:0;color:#f1f5f9;font:inherit;text-align:center}
+.main-content > #cwp-footer{margin:0}
+</style>
+<style id="aaa-contrast">
+/* AAA contrast (13 December 2026): every text run 7:1 on painted pixels (4.5:1 for large text), same hues, deeper. */
+.typing{color:#0b3a82}
+/* the dots bob instead of fading (at half strength they fell to 2.6:1); still under reduced motion */
+.flicker{display:inline-block;animation:cwp-bob 1.5s ease-in-out infinite}
+@keyframes cwp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion: reduce){.flicker{animation:none}}
+</style>
+<style id="aaa-contrast">
+/* AAA contrast (13 December 2026): every text run 7:1 on painted pixels (4.5:1 for large text), same hues, deeper. */
+/* a reply menu no wider than the chat (a long reply ran it past the edge of a phone); the full replies still show when it opens */
+select{max-width:100%}
+</style>
 </head>
 <body>
   <h2>HELP DESK</h2>
   <h2>Assist the customer with their email issue!</h2>
   <div class="chatbox">
     <div class="message-container customer">
-      <img src="https://randomuser.me/api/portraits/women/1.jpg" alt="Customer" />
+      <img src="images/avatar-customer.svg" alt="Customer" />
       <div class="message">Customer: Email is currently down!</div>
     </div>
     <select id="reply1"></select>
@@ -40,7 +59,7 @@
 
     <div id="step2" class="hidden">
       <div class="message-container customer">
-        <img src="https://randomuser.me/api/portraits/women/1.jpg" alt="Customer" />
+        <img src="images/avatar-customer.svg" alt="Customer" />
         <div class="message">Customer: This needs to be fixed ASAP as I am unable to access urgent emails through my phone.</div>
       </div>
       <select id="reply2"></select>
@@ -50,7 +69,7 @@
 
     <div id="step3" class="hidden">
       <div class="message-container customer">
-        <img src="https://randomuser.me/api/portraits/women/1.jpg" alt="Customer" />
+        <img src="images/avatar-customer.svg" alt="Customer" />
         <div class="message">Customer: I recently received a phone from TechCom.</div>
       </div>
       <select id="reply3"></select>
@@ -60,11 +79,11 @@
 
     <div id="step4" class="hidden">
       <div class="message-container customer">
-        <img src="https://randomuser.me/api/portraits/women/1.jpg" alt="Customer" />
+        <img src="images/avatar-customer.svg" alt="Customer" />
         <div class="message">Customer: I updated my phone last night to the latest update, here is a screenshot of my settings.</div>
       </div>
       <div class="message-container customer">
-        <img src="https://randomuser.me/api/portraits/women/1.jpg" alt="Customer" />
+        <img src="images/avatar-customer.svg" alt="Customer" />
         <div class="message">
           <strong>Customer:</strong><br />
           <div style="background: #fff; border: 1px solid #ccc; border-radius: 8px; padding: 10px; margin-top: 8px; font-family: monospace; font-size: 14px; line-height: 1.5; box-shadow: inset 0 0 3px rgba(0,0,0,0.1);">
@@ -83,7 +102,7 @@
 
     <div id="step5" class="hidden">
       <div class="message-container customer">
-        <img src="https://randomuser.me/api/portraits/women/1.jpg" alt="Customer" />
+        <img src="images/avatar-customer.svg" alt="Customer" />
         <div class="message">Customer: Great, it works now! Thanks for helping!</div>
       </div>
       <button onclick="submitExercise()">Submit</button>
@@ -93,7 +112,7 @@
 
     <div id="customerTyping" class="hidden">
       <div class="message-container customer">
-        <img src="https://randomuser.me/api/portraits/women/1.jpg" alt="Customer" />
+        <img src="images/avatar-customer.svg" alt="Customer" />
         <div class="typing">Customer is typing <span class="flicker">...</span></div>
       </div>
     </div>
@@ -157,7 +176,7 @@
       document.getElementById(`send${step}`).classList.add("hidden");
 
       response.innerHTML = `<div class='message-container provider'>
-        <img src='https://randomuser.me/api/portraits/women/2.jpg' alt='Provider' />
+        <img src='images/avatar-provider.svg' alt='Provider' />
         <div class='message'>Provider: ${selected}</div>
       </div>`;
 
@@ -186,5 +205,6 @@
 
     window.onload = shuffleReplies;
   </script>
+<footer id="cwp-footer"><p>Cyber Warrior Program &mdash; built by an instructor, for students, to make certification study more interactive. For educational purposes only. Not affiliated with, endorsed by, or sponsored by CompTIA&reg;. All trademarks belong to their respective owners.</p></footer>
 </body>
 </html>

@@ -194,7 +194,7 @@
     .result.good{ background:rgba(22,163,74,.08); }
     .result.bad{ background:rgba(220,38,38,.08); }
 
-    footer{
+    .sim-note{
       max-width:1100px;
       margin:0 auto 22px auto;
       padding:0 16px;
@@ -202,7 +202,7 @@
       color:#334155;
     }
 
-    footer div{
+    .sim-note div{
       background:#fff;
       border:1px solid var(--line);
       border-radius:var(--radius);
@@ -210,6 +210,16 @@
       box-shadow:0 6px 18px rgba(0,0,0,.06);
     }
   </style>
+<style id="cwp-footer-style">
+/* the Cyber Warrior Program footer: its own navy band (white lettering 15:1) so it reads the same on light and dark pages */
+#cwp-footer{box-sizing:border-box;display:block;width:100%;flex:0 0 auto;grid-column:1/-1;align-self:stretch;margin:24px 0 0;padding:14px 16px;background:#0b1f3a;border-top:3px solid #5b4bb7;color:#f1f5f9;font:14px/1.55 Arial,"Segoe UI",sans-serif;text-align:center;letter-spacing:normal;word-spacing:normal;position:relative;z-index:1}
+#cwp-footer p{margin:0 auto;max-width:760px;padding:0;color:#f1f5f9;font:inherit;text-align:center}
+.main-content > #cwp-footer{margin:0}
+</style>
+<style id="aaa-contrast">
+/* AAA contrast (13 December 2026): every text run 7:1 on painted pixels (4.5:1 for large text), same hues, deeper. */
+:root{--muted:#374151}
+</style>
 </head>
 
 <body>
@@ -312,11 +322,11 @@
 
 </div>
 
-<footer>
+<aside class="sim-note">
   <div>
     This simulation evaluates entry-level troubleshooting decisions and appropriate escalation. It reflects Tier 1 support responsibilities and does not require advanced network configuration.
   </div>
-</footer>
+</aside>
 
 <script>
   const guide = document.getElementById("guide");
@@ -395,5 +405,6 @@
 </script>
 
 
+<footer id="cwp-footer"><p>Cyber Warrior Program &mdash; built by an instructor, for students, to make certification study more interactive. For educational purposes only. Not affiliated with, endorsed by, or sponsored by CompTIA&reg;. All trademarks belong to their respective owners.</p></footer>
 </body>
 </html>

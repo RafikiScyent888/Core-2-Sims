@@ -189,6 +189,22 @@ h1{margin-top:8px}
 /* each router's card a deeper shade, so its white name reads over any part of the picture behind it (it fell to 4.0:1 over the sky) */
 .house{background-color:rgba(0,0,0,.72)}
 </style>
+<style id="cwp-footer-style">
+/* the Cyber Warrior Program footer: its own navy band (white lettering 15:1) so it reads the same on light and dark pages */
+#cwp-footer{box-sizing:border-box;display:block;width:100%;flex:0 0 auto;grid-column:1/-1;align-self:stretch;margin:24px 0 0;padding:14px 16px;background:#0b1f3a;border-top:3px solid #5b4bb7;color:#f1f5f9;font:14px/1.55 Arial,"Segoe UI",sans-serif;text-align:center;letter-spacing:normal;word-spacing:normal;position:relative;z-index:1}
+#cwp-footer p{margin:0 auto;max-width:760px;padding:0;color:#f1f5f9;font:inherit;text-align:center}
+.main-content > #cwp-footer{margin:0}
+</style>
+<style id="aaa-contrast">
+/* AAA contrast (13 December 2026): every text run 7:1 on painted pixels (4.5:1 for large text), same hues, deeper. */
+.button,.success,#acknowledgment{background-color:#14532d}
+.close{color:#444}
+</style>
+<style id="aaa-contrast">
+/* AAA contrast (13 December 2026): every text run 7:1 on painted pixels (4.5:1 for large text), same hues, deeper. */
+/* phones: the three routers wrap onto new lines instead of running off the edge */
+@media (max-width:900px){.container{flex-wrap:wrap;gap:16px;justify-content:center}}
+</style>
 </head>
 <body>
 <script src="../sim-common.js"></script>
@@ -421,6 +437,8 @@ h1{margin-top:8px}
 
         // Save the configuration for Router 3 (even if incorrect)
         function saveConfiguration() {
+            /* Router 1 and 2 only show their settings: nothing to save, so Save just closes the window (it threw here before) */
+            if (!document.getElementById('ssid3')) { closeModal(); return; }
             const settings = {
                 ssid: document.getElementById('ssid3').value,
                 password: document.getElementById('password3').value,
@@ -454,13 +472,16 @@ function submitAllConfigurations() {
     let score = 0;
     const totalFields = 6; // Total number of fields to be configured
 
-    // Get the user's input for Router 3
-    const selectedChannel = document.getElementById('channelSelect').value;
-    const ssid = document.getElementById('ssid3').value;
-    const securityMode = document.getElementById('securityMode3').value;
-    const password = document.getElementById('password3').value;
-    const channelWidth = document.getElementById('channelWidth3').value;
-    const macFiltering = document.getElementById('macFiltering3').value;
+    // Get the user's input for Router 3: from its form if it is open, otherwise from the settings last saved (Submit threw, and gave no
+    // score, whenever Router 3's form wasn't open: before it was opened, or after another router's settings replaced it)
+    const saved = (() => { try { return JSON.parse(localStorage.getItem('router3Settings')) || {}; } catch (e) { return {}; } })();
+    const field = (id, key) => { const el = document.getElementById(id); return el ? el.value : (saved[key] || ''); };
+    const selectedChannel = field('channelSelect', 'channel');
+    const ssid = field('ssid3', 'ssid');
+    const securityMode = field('securityMode3', 'securityMode');
+    const password = field('password3', 'password');
+    const channelWidth = field('channelWidth3', 'channelWidth');
+    const macFiltering = field('macFiltering3', 'macFiltering');
 
     // Grading logic for Router 3
     if (ssid === correctAnswers.ssid) score++;
@@ -481,5 +502,6 @@ function submitAllConfigurations() {
     alert(message);
 }
     </script>
+<footer id="cwp-footer"><p>Cyber Warrior Program &mdash; built by an instructor, for students, to make certification study more interactive. For educational purposes only. Not affiliated with, endorsed by, or sponsored by CompTIA&reg;. All trademarks belong to their respective owners.</p></footer>
 </body>
 </html>

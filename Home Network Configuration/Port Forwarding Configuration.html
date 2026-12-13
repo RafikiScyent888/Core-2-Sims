@@ -173,6 +173,43 @@
       }
     }
   </style>
+<style id="cwp-footer-style">
+/* the Cyber Warrior Program footer: its own navy band (white lettering 15:1) so it reads the same on light and dark pages */
+#cwp-footer{box-sizing:border-box;display:block;width:100%;flex:0 0 auto;grid-column:1/-1;align-self:stretch;margin:24px 0 0;padding:14px 16px;background:#0b1f3a;border-top:3px solid #5b4bb7;color:#f1f5f9;font:14px/1.55 Arial,"Segoe UI",sans-serif;text-align:center;letter-spacing:normal;word-spacing:normal;position:relative;z-index:1}
+#cwp-footer p{margin:0 auto;max-width:760px;padding:0;color:#f1f5f9;font:inherit;text-align:center}
+.main-content > #cwp-footer{margin:0}
+</style>
+<style id="aaa-contrast">
+/* AAA contrast (13 December 2026): every text run 7:1 on painted pixels (4.5:1 for large text), same hues, deeper. */
+header,.toggle-btn,#resultHeader,#closeBtn{background:#0d47a1;background-color:#0d47a1}
+</style>
+<style id="aaa-contrast">
+/* AAA contrast (13 December 2026): every text run 7:1 on painted pixels (4.5:1 for large text), same hues, deeper. */
+/* the sidebar button is a real button now (a keyboard can reach it), at the top of the activity beside the instructions: it was drawn over
+   the Back bar's title */
+.container{position:relative}
+.toggle-btn{top:8px;margin:0;padding:5px 10px;border:none;font:inherit;font-size:18px;line-height:1.2}
+.toggle-btn:focus-visible{outline:3px solid #fde047;outline-offset:2px}
+/* labels and menus at least 12px (at 0.7vw they were 10px on a laptop and 3px on a phone) */
+select{font-size:max(12px,0.7vw);max-width:max(16vw,150px)}
+label{font-size:max(12px,0.75vw)}
+.dropdown{min-width:max(10vw,140px)}
+/* phones and small tablets: the instructions full width, then the diagram at its working size, scrolling sideways in its own area */
+@media (max-width:900px){
+  .container{display:block;overflow-x:auto}
+  .sidebar,.sidebar.hidden{max-width:none;margin-left:0;box-sizing:border-box;display:block}
+  .toggle-btn{display:none}
+  .content{width:900px}
+  .content img{width:100%;max-width:none;max-height:none}
+  select,label{font-size:12px}
+  select{max-width:150px}
+  .dropdown{min-width:140px}
+}
+/* the results window fits the screen below the Back bar and scrolls inside: with wrong answers it was 1,142px tall in a 900px window,
+   its title and drag bar above the top of the screen where nothing could scroll to them */
+#resultDialog{top:calc(50% + var(--simhub-h, 0px) / 2);max-height:calc(100vh - var(--simhub-h, 0px) - 32px);overflow-y:auto;border-color:#0d47a1}
+#resultContent li{border-left-color:#0d47a1}
+</style>
 </head>
 <body onload="shuffleAllOptions()">
 <script src="../sim-common.js"></script>
@@ -187,7 +224,7 @@
       <p>Use the drop-down menus to complete the network configuration for the customer. Each option may only be used once, and not all options will be used.</p>
       <p>If at any time you would like to bring back the initial state of the simulation, please click the Reset All button.</p>
     </div>
-    <div class="toggle-btn" onclick="toggleSidebar()">☰</div>
+    <button type="button" class="toggle-btn" onclick="toggleSidebar()" aria-label="Show or hide the instructions" title="Show or hide the instructions">☰</button>
     <div class="content">
       <img src="Port Forwarding Configuration.png" alt="Network Diagram" />
       <div class="dropdown" id="encryptionType">
@@ -348,5 +385,6 @@
 
     dragElement(document.getElementById("resultDialog"));
   </script>
+<footer id="cwp-footer"><p>Cyber Warrior Program &mdash; built by an instructor, for students, to make certification study more interactive. For educational purposes only. Not affiliated with, endorsed by, or sponsored by CompTIA&reg;. All trademarks belong to their respective owners.</p></footer>
 </body>
 </html>
