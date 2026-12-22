@@ -7,7 +7,7 @@ const args = process.argv.slice(2); const PLANT = (args.find(a => a.startsWith('
 // footer, a centred block rather than a full-width band (13 December 2026)
 const BEFORE = (args.find(a => a.startsWith('--before=')) || '').slice(9); const ANYW = args.includes('--any-width');
 const WORDS = 'Cyber Warrior Program — built by an instructor, for students, to make certification study more interactive. For educational purposes only. Not affiliated with, endorsed by, or sponsored by CompTIA®. All trademarks belong to their respective owners.';
-const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const T = { '.html': 'text/html', '.htm': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const srv = http.createServer((q, r) => { const rel = decodeURIComponent(q.url.split('?')[0]).slice(1) || 'index.html'; fs.readFile(path.join(ROOT, rel), (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': T[path.extname(rel)] || 'application/octet-stream' }); r.end(e ? '' : b); }); }).listen(0);
 const pw = await import('/opt/node22/lib/node_modules/playwright/index.mjs'); const { chromium } = pw.default || pw;
 const B = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--headless=new', '--no-sandbox'] });
@@ -23,7 +23,8 @@ for (const P of PAGES) for (const [tag, w, h] of [['desk', 1400, 900], ['phone',
   const r = await p.evaluate(async ([WORDS, ANYW]) => {
     const fs_ = [...document.querySelectorAll('footer, #cwp-footer')]; if (fs_.length !== 1) return { err: fs_.length + ' footers' };
     const f = fs_[0]; const words = f.textContent.replace(/\s+/g, ' ').trim(); if (words !== WORDS) return { err: 'wording differs: "' + words.slice(0, 80) + '..."' };
-    f.scrollIntoView({ block: 'end' }); await new Promise(z => setTimeout(z, 150));
+    /* jump, don't glide: a page with smooth scrolling (E4) was still on its way when it was looked at. 20 Dec 2026. */
+    f.scrollIntoView({ block: 'end', behavior: 'instant' }); await new Promise(z => setTimeout(z, 150));
     const b = f.getBoundingClientRect(); if (!(b.width > 0 && b.height > 0)) return { err: 'not drawn' };
     if (b.top < -1 || b.bottom > innerHeight + 1) return { err: `outside the window after scrolling to it (top ${Math.round(b.top)}, bottom ${Math.round(b.bottom)}, window ${innerHeight})` };
     const pp = f.querySelector('p') || f; if (pp.scrollHeight > pp.clientHeight + 1 || f.scrollHeight > f.clientHeight + 2) return { err: 'text cut off' };

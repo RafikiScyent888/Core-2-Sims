@@ -76,3 +76,16 @@ Security+ and Core 1 Sims (see CySA-Sims' and Core-1-Sims' CLAUDE.md for how eac
   right and saved then replaced by Router 1 scores 6/6, one wrong setting 5/6, no page errors. Calibrated: the live page fails all 4.
 - `drive2.mjs`: Malware's close cross and Neighboring Routers' Back link work at desk and phone width, Easier reading off and on.
   Calibrated: the pages before the fix fail 3 of 8.
+
+## The checkers brought up to date (22 December 2026)
+
+The owner: "Do the small fixes". `verify/aaa-detail.mjs`, `footcheck.mjs` and `overlap.mjs` are now the program's latest copies (the
+ones the accreditation's last nine sites were gated with, 20 December 2026), the same in all five sim repos. What they add here:
+- `aaa-detail.mjs` puts every scroll box back at its start before measuring (a full-page capture does that, so text in a scrolled
+  box was measured against another picture's ground), scrolls with `behavior: 'instant'`, measures a layer pinned in the lower half
+  of the window (a toast, a floating bar) in a capture of the window, where the student sees it, and trims a line covered along its
+  top or bottom edge to the rows left showing.
+- `footcheck.mjs` scrolls to the footer instantly, takes `--before=SELECTOR` and `--any-width`, and serves `.htm` pages.
+- `overlap.mjs` skips screen-reader-only text (a 1px box clipped to nothing) and tests only the part of a line its scrolling boxes show.
+Calibrated here: a page with a faint line planted in a scrolled box and a faint toast pinned low is caught; the full `verify/all.sh`
+passes on a clean export.
